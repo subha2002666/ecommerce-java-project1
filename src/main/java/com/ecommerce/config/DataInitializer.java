@@ -4,6 +4,7 @@ import com.ecommerce.entity.Product;
 import com.ecommerce.entity.User;
 import com.ecommerce.repository.ProductRepository;
 import com.ecommerce.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,13 +15,17 @@ public class DataInitializer {
 
     @Bean
     CommandLineRunner seedData(UserRepository users, ProductRepository products,
-                               PasswordEncoder encoder) {
+                               PasswordEncoder encoder,
+                               @Value("${app.admin.email:}") String adminEmail,
+                               @Value("${app.admin.password:}") String adminPassword) {
         return args -> {
-            if (users.findByEmail("admin@shop.com").isEmpty()) {
+            // Never create a publicly known default administrator password.
+            if (!adminEmail.isBlank() && !adminPassword.isBlank()
+                    && users.findByEmail(adminEmail).isEmpty()) {
                 users.save(new User(
                     "Administrator",
-                    "admin@shop.com",
-                    encoder.encode("admin123"),
+                    adminEmail,
+                    encoder.encode(adminPassword),
                     "ADMIN"
                 ));
             }
