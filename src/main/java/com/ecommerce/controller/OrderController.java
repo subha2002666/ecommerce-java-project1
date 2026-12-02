@@ -34,13 +34,13 @@ public class OrderController {
 
     @GetMapping
     public List<Order> allOrders(HttpSession session) {
-        sessionAuth.requireRole(session, "ADMIN", "HEAD_ADMIN");
+        sessionAuth.requireRole(session, "HEAD_ADMIN");
         return orderService.getAllOrders();
     }
 
     @PutMapping("/{id}/status")
     public Order updateStatus(@PathVariable Long id, @RequestBody Map<String, String> body, HttpSession session) {
-        sessionAuth.requireRole(session, "ADMIN", "HEAD_ADMIN");
+        sessionAuth.requireRole(session, "HEAD_ADMIN");
         return orderService.updateStatus(id, body.get("status"));
     }
 }

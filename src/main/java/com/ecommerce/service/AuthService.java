@@ -28,7 +28,6 @@ import java.util.Map;
 public class AuthService {
     private static final Logger log = LoggerFactory.getLogger(AuthService.class);
     private static final SecureRandom RANDOM = new SecureRandom();
-
     private final UserRepository userRepository;
     private final PasswordResetTokenRepository resetTokenRepository;
     private final PasswordEncoder passwordEncoder;
@@ -53,9 +52,7 @@ public class AuthService {
         if (email.equalsIgnoreCase(headAdminEmail)) {
             throw new IllegalArgumentException("The head-admin account is provisioned from server configuration; contact the site owner.");
         }
-        if (userRepository.findByEmail(email).isPresent()) {
-            throw new IllegalArgumentException("Email already registered");
-        }
+        if (userRepository.findByEmail(email).isPresent()) throw new IllegalArgumentException("Email already registered");
         User user = userRepository.save(new User(request.getName(), email,
                 passwordEncoder.encode(request.getPassword()), "CUSTOMER"));
         return userSummary(user);
@@ -67,13 +64,13 @@ public class AuthService {
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new IllegalArgumentException("Invalid email or password");
         }
-        String role = user.getRole();
         boolean adminLogin = "ADMIN".equalsIgnoreCase(requestedRole);
+        String role = user.getRole();
         if (adminLogin && !("ADMIN".equals(role) || "HEAD_ADMIN".equals(role))) {
             throw new IllegalArgumentException("This account is not an administrator account. Choose Customer or contact the head admin.");
         }
         if (!adminLogin && !"CUSTOMER".equals(role)) {
-            throw new IllegalArgumentException("Choose Admin login for this account.");
+            throw new IllegalArgumentException("Choose Seller / Admin login for this account.");
         }
         return userSummary(user);
     }
@@ -82,22 +79,18 @@ public class AuthService {
     public void grantSellerAdmin(String email) {
         User user = userRepository.findByEmail(email.trim())
                 .orElseThrow(() -> new IllegalArgumentException("No registered customer found with that email"));
-        if ("HEAD_ADMIN".equals(user.getRole())) {
-            throw new IllegalArgumentException("The head-admin account cannot be changed here");
-        }
+        if ("HEAD_ADMIN".equals(user.getRole())) throw new IllegalArgumentException("The head-admin account cannot be changed here");
         user.setRole("ADMIN");
         userRepository.save(user);
     }
 
     public Map<String, Object> getUserSummary(Long id) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Account no longer exists"));
+        User user = userRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Account no longer exists"));
         return userSummary(user);
     }
 
     private Map<String, Object> userSummary(User user) {
-        return Map.of("id", user.getId(), "name", user.getName(),
-                "email", user.getEmail(), "role", user.getRole());
+        return Map.of("id", user.getId(), "name", user.getName(), "email", user.getEmail(), "role", user.getRole());
     }
 
     @Transactional
@@ -114,11 +107,8 @@ public class AuthService {
             message.setSubject("Reset your ShopSphere password");
             message.setText("Use this link within 30 minutes to reset your password:\n\n" + appBaseUrl
                     + "/forgot-password.html?token=" + rawToken + "\n\nIf you did not request this, ignore this email.");
-            try {
-                mailSender.send(message);
-            } catch (MailException ex) {
-                log.warn("Could not send password-reset email. Check SMTP configuration.", ex);
-            }
+            try { mailSender.send(message); }
+            catch (MailException ex) { log.warn("Could not send password-reset email. Check SMTP configuration.", ex); }
         });
     }
 
@@ -138,10 +128,7 @@ public class AuthService {
 
     private String hashToken(String token) {
         try {
-            return java.util.HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                    .digest(token.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException ex) {
-            throw new IllegalStateException("SHA-256 unavailable", ex);
-        }
+            return java.util.HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException ex) { throw new IllegalStateException("SHA-256 unavailable", ex); }
     }
 }

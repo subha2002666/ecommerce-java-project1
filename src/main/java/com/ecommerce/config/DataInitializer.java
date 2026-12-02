@@ -19,14 +19,26 @@ public class DataInitializer {
                                @Value("${app.head-admin.email:subhannamaji@gmail.com}") String headAdminEmail,
                                @Value("${app.head-admin.password:}") String headAdminPassword) {
         return args -> {
-            if (headAdminEmail != null && !headAdminEmail.isBlank()) {
-                User headAdmin = users.findByEmail(headAdminEmail.trim()).orElse(null);
+            String ownerEmail = headAdminEmail == null ? "" : headAdminEmail.trim();
+            if (!ownerEmail.isBlank()) {
+                // Ensure the configured owner email is the only account with head-admin privileges.
+                for (User previousHeadAdmin : users.findByRole("HEAD_ADMIN")) {
+                    if (!previousHeadAdmin.getEmail().equalsIgnoreCase(ownerEmail)) {
+                        previousHeadAdmin.setRole("CUSTOMER");
+                        users.save(previousHeadAdmin);
+                    }
+                }
+
+                User headAdmin = users.findByEmail(ownerEmail).orElse(null);
                 if (headAdmin == null && headAdminPassword != null && !headAdminPassword.isBlank()) {
-                    headAdmin = new User("Head Administrator", headAdminEmail.trim(),
+                    headAdmin = new User("Head Administrator", ownerEmail,
                             encoder.encode(headAdminPassword), "HEAD_ADMIN");
-                } else if (headAdmin != null && !"HEAD_ADMIN".equals(headAdmin.getRole())) {
-                    // The configured owner email is the sole head-admin identity.
+                } else if (headAdmin != null) {
                     headAdmin.setRole("HEAD_ADMIN");
+                    // A configured secret also updates the password for an existing account.
+                    if (headAdminPassword != null && !headAdminPassword.isBlank()) {
+                        headAdmin.setPassword(encoder.encode(headAdminPassword));
+                    }
                 }
                 if (headAdmin != null) users.save(headAdmin);
             }

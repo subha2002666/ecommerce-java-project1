@@ -3,18 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin | ShopSphere</title>
+<title>Admin Dashboard | ShopSphere</title>
 <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
 <header class="navbar">
 <a class="brand" href="/">ShopSphere Admin</a>
-<div class="nav-links"><a href="/">Store</a><a href="/orders.html">Orders</a><a href="/login.html" id="loginLink">Login</a><button type="button" id="logoutButton" onclick="logout()" hidden>Logout</button></div>
+<div class="nav-links"><a href="/">Store</a><a href="/orders.html">My Orders</a><a href="/login.html" id="loginLink">Login</a><button type="button" id="logoutButton" onclick="logout()" hidden>Logout</button></div>
 </header>
 <main class="container">
-<section id="accessDenied" hidden><h1>Admin access required</h1><p>Please sign in with an approved seller/admin account.</p><a href="/login.html">Go to login</a></section>
+<section id="accessDenied" hidden><h1>Admin access required</h1><p>Sign in using an approved Seller / Admin account.</p><a href="/login.html">Go to login</a></section>
 <section id="adminContent" hidden>
-<h1>Product Management</h1>
+<h1 id="dashboardTitle">Seller workspace</h1>
+<section id="headAdminDashboard" hidden>
+<h2>App dashboard</h2>
+<label for="reportDate">Orders for date:</label>
+<input id="reportDate" type="date">
+<div id="dashboardStats" class="grid"></div>
+<h2>Selling accounts</h2>
+<div id="sellerList"></div>
+<h2>Customer orders for selected day</h2>
+<div id="dailyOrders"></div>
+</section>
+<h2>Manage products</h2>
 <form id="productForm" class="admin-form">
 <input id="pname" placeholder="Product name" required>
 <input id="price" type="number" min="0.01" step="0.01" placeholder="Price" required>
@@ -24,16 +35,13 @@
 <textarea id="description" placeholder="Description"></textarea>
 <button type="submit">Add Product</button>
 </form>
+<div id="adminProducts" class="grid"></div>
 <section id="headAdminTools" hidden>
-<h2>Head-admin tools</h2>
-<p>Grant seller/admin access to a registered customer. They can then sign in using “Seller / Admin”.</p>
-<form id="sellerForm" class="admin-form">
-<input id="sellerEmail" type="email" placeholder="Registered customer's email" required>
-<button type="submit">Grant seller admin access</button>
-</form>
+<h2>Approve seller account</h2>
+<p>Grant seller access to a registered customer. They can then sign in using Seller / Admin.</p>
+<form id="sellerForm" class="admin-form"><input id="sellerEmail" type="email" placeholder="Registered customer's email" required><button type="submit">Grant seller access</button></form>
 <p id="adminMessage" class="message" role="status" aria-live="polite"></p>
 </section>
-<div id="adminProducts" class="grid"></div>
 </section>
 </main>
 <script src="/js/app.js"></script>

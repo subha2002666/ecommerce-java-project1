@@ -1,6 +1,6 @@
 # E-Commerce Full Stack Project
 
-A Java 21 / Spring Boot 4 storefront with customer accounts, seller-admin accounts, and a single configured head administrator.
+A Java 21 / Spring Boot 4 storefront with customer accounts, seller-admin accounts, and one configured head administrator.
 
 ## Run locally
 
@@ -8,20 +8,22 @@ A Java 21 / Spring Boot 4 storefront with customer accounts, seller-admin accoun
 mvn spring-boot:run
 ```
 
-Open `http://localhost:8080`. The demo uses an in-memory H2 database by default and seeds sample products at first startup. Configure `DATABASE_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_DRIVER` for a persistent database.
+Open `http://localhost:8080`. The demo uses in-memory H2 by default and seeds sample products. Configure `DATABASE_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_DRIVER` for a persistent database.
 
-## Accounts and roles
+## Account roles and head-admin login
 
-- **Customer:** Create an account from `/register.html`, then use **Customer** on the login page. Customers can browse products, add to cart, place orders, and view their own orders.
-- **Seller / Admin:** Seller accounts are customers approved by the head administrator. The head admin can grant access in `/admin.html` using the registered customer's email. Approved sellers use **Seller / Admin** at login and can add products; new products immediately appear in the public storefront.
-- **Head Admin:** The only head-admin email defaults to `subhannamaji@gmail.com` and is configured by `HEAD_ADMIN_EMAIL`. Set a strong `HEAD_ADMIN_PASSWORD` secret before starting. If the matching user already exists, startup promotes that account to `HEAD_ADMIN`; if not, startup creates it when a non-empty password is configured. The head admin signs in through **Seller / Admin**, can add products, and can approve seller accounts. Do not commit the password to source control.
+- **Customer:** Register at `/register.html`, choose **Customer** at login, then browse, add products to cart, place orders, and view your own orders.
+- **Seller / Admin:** The head admin approves an already registered customer from the dashboard. The approved seller chooses **Seller / Admin** at login and can add/manage their own products. Their products appear in the public shop.
+- **Head Admin:** Uses the same **Seller / Admin** login choice. The app recognizes the configured owner email and matching password, then opens the head-admin dashboard. The default owner email is `subhannamaji@gmail.com`; `HEAD_ADMIN_EMAIL` can override it. The first run creates this account only if `HEAD_ADMIN_PASSWORD` is configured. On subsequent startup, a configured password updates the existing account password and enforces the head-admin role. Other head-admin roles are downgraded so only the configured email remains head admin.
 
-The Admin link is shown only to signed-in ADMIN/HEAD_ADMIN accounts. Backend controller checks also enforce roles; hiding the page link is not treated as the security boundary. Regular customers cannot create an admin role through registration or by choosing Admin at login.
+Set `HEAD_ADMIN_PASSWORD` as a secret environment variable in your host (or local shell); do not put a real password in this file or commit it. Since the password was shared in chat, treat it as exposed and use a new strong password before deployment. For local PowerShell, set `$env:HEAD_ADMIN_PASSWORD` before starting `mvn spring-boot:run`; for macOS/Linux, export `HEAD_ADMIN_PASSWORD` first.
 
-## Password reset email
+## Head-admin dashboard
 
-Configure SMTP in deployment secrets using `SMTP_HOST`, `SMTP_PORT` (default 587), `SMTP_USERNAME`, `SMTP_PASSWORD`, optional `MAIL_FROM`, and `APP_BASE_URL`. Reset tokens expire after 30 minutes and are single-use. Email reset requests intentionally return a generic message for known and unknown addresses.
+The head-admin dashboard at `/admin.html` shows overall customers, approved sellers, product count, total orders, recorded revenue, and orders for a selected day. Daily order details include customer information and the seller associated with each product line. Seller list shows each approved seller and their number of products. Seller accounts only manage their own products; customer accounts cannot use admin APIs. Backend session checks protect seller and head-admin operations.
 
-## Request flow
+This sample app records orders but does not process payments. Revenue figures are totals of recorded orders, not payment-processor settlements. Products created before seller ownership tracking will be shown as the ShopSphere seed inventory.
 
-Browser pages in `src/main/resources/static` use JavaScript `fetch()` calls to REST controllers. Controllers use services (`ProductService`, `CartService`, `OrderService`, `AuthService`) which use Spring Data repositories to access the database. Checkout validates stock, creates an order, reduces stock, and empties the cart. This demo records orders but does not process payments.
+## Password-reset email
+
+Configure SMTP through `SMTP_HOST`, `SMTP_PORT` (default 587), `SMTP_USERNAME`, `SMTP_PASSWORD`, optional `MAIL_FROM`, and `APP_BASE_URL`. Reset tokens expire after 30 minutes and are single-use.
