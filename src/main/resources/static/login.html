@@ -12,13 +12,14 @@
     <h1>Welcome back</h1>
     <p>Choose your account type and sign in.</p>
     <form id="loginForm">
-        <select id="accountType" aria-label="Account type">
+        <label for="accountType">Account type</label>
+        <select id="accountType" name="accountType" required>
             <option value="CUSTOMER">Customer</option>
             <option value="ADMIN">Seller / Admin</option>
         </select>
-        <input id="email" type="email" placeholder="Email" autocomplete="email" required>
-        <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
-        <button type="submit">Login</button>
+        <input id="email" name="email" type="email" placeholder="Email" autocomplete="username" required>
+        <input id="password" name="password" type="password" placeholder="Password" autocomplete="current-password" required>
+        <button id="loginButton" type="submit">Login</button>
     </form>
     <p><a href="/forgot-password.html">Forgot password?</a></p>
     <p id="message" class="message" role="status" aria-live="polite"></p>
@@ -28,25 +29,43 @@
 document.getElementById("loginForm").addEventListener("submit", async event => {
     event.preventDefault();
     const message = document.getElementById("message");
+    const button = document.getElementById("loginButton");
+    message.textContent = "";
+    button.disabled = true;
+    button.textContent = "Signing in…";
+
     try {
         const response = await fetch("/api/auth/login", {
             method: "POST",
-            headers: {"Content-Type": "application/json"},
+            credentials: "same-origin",
+            headers: {"Content-Type": "application/json", "Accept": "application/json"},
             body: JSON.stringify({
                 accountType: document.getElementById("accountType").value,
-                email: document.getElementById("email").value,
+                email: document.getElementById("email").value.trim(),
                 password: document.getElementById("password").value
             })
         });
-        const data = await response.json();
+        const responseText = await response.text();
+        let data = {};
+        if (responseText) {
+            try { data = JSON.parse(responseText); }
+            catch { data = {message: responseText}; }
+        }
         if (!response.ok) {
-            message.textContent = data.message || "Login failed. Check your account type and credentials.";
+            message.textContent = data.message || data.detail || data.title || "Login failed. Check the selected account type and credentials.";
+            return;
+        }
+        if (!data.id || !data.role) {
+            message.textContent = "The server returned an incomplete sign-in response. Please contact the site administrator.";
             return;
         }
         localStorage.setItem("user", JSON.stringify(data));
-        location.href = data.role === "CUSTOMER" ? "/" : "/admin.html";
+        location.href = ["ADMIN", "HEAD_ADMIN"].includes(data.role) ? "/admin.html" : "/";
     } catch (error) {
-        message.textContent = "Could not reach the server. Please try again.";
+        message.textContent = "Could not reach the server. Check that the application is running, then try again.";
+    } finally {
+        button.disabled = false;
+        button.textContent = "Login";
     }
 });
 </script>
