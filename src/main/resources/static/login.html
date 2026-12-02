@@ -12,31 +12,37 @@
     <h1>Welcome back</h1>
     <p>Login to continue shopping.</p>
     <form id="loginForm">
-        <input id="email" type="email" placeholder="Email" required>
-        <input id="password" type="password" placeholder="Password" required>
+        <input id="email" type="email" placeholder="Email" autocomplete="email" required>
+        <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
         <button type="submit">Login</button>
     </form>
-    <p id="message" class="message"></p>
+    <p><a href="/forgot-password.html">Forgot password?</a></p>
+    <p id="message" class="message" role="status" aria-live="polite"></p>
     <p>New customer? <a href="/register.html">Create account</a></p>
 </div>
 <script>
 document.getElementById("loginForm").addEventListener("submit", async e => {
     e.preventDefault();
-    const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-            email: document.getElementById("email").value,
-            password: document.getElementById("password").value
-        })
-    });
-    const data = await response.json();
-    if (!response.ok) {
-        document.getElementById("message").textContent = data.message || "Login failed";
-        return;
+    const message = document.getElementById("message");
+    try {
+        const response = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                email: document.getElementById("email").value,
+                password: document.getElementById("password").value
+            })
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            message.textContent = data.message || "Login failed. Check your email and password.";
+            return;
+        }
+        localStorage.setItem("user", JSON.stringify(data));
+        location.href = "/";
+    } catch (error) {
+        message.textContent = "Could not reach the server. Please try again.";
     }
-    localStorage.setItem("user", JSON.stringify(data));
-    location.href = "/";
 });
 </script>
 </body>

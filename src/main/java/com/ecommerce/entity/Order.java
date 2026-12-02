@@ -8,8 +8,6 @@ import java.util.List;
 
 @Entity
 @Table(name = "orders")
-@TableGenerator(name = "order_generator", table = "id_generator", pkColumnName = "gen_name",
-        valueColumnName = "gen_value", pkColumnValue = "order", initialValue = 1000, allocationSize = 1)
 public class Order {
 
     @Id

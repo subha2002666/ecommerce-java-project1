@@ -16,7 +16,7 @@ async function loadProducts() {
                 <p class="muted">${p.description || ''}</p>
                 <div class="price">₹${Number(p.price).toLocaleString('en-IN')}</div>
                 <p class="muted">Stock: ${p.stock}</p>
-                <button onclick="addToCart(${p.id})">Add to Cart</button>
+                <button onclick="addToCart(${p.id})" ${p.stock < 1 ? "disabled" : ""}>${p.stock < 1 ? "Out of stock" : "Add to Cart"}</button>
             </div>
         </article>
     `).join("");
@@ -59,58 +59,91 @@ async function loadCart() {
     const box = document.getElementById("cart");
     if (!current) {
         box.innerHTML = '<p>Please <a href="/login.html">login</a> to view your cart.</p>';
-        return;
-    }
-
-    const response = await fetch(`/api/cart/${current.id}`);
-    const items = await response.json();
-
-    if (!items.length) {
-        box.innerHTML = "<p>Your cart is empty.</p>";
         document.getElementById("checkout").style.display = "none";
         return;
     }
 
-    let total = 0;
-    box.innerHTML = items.map(item => {
-        const line = item.product.price * item.quantity;
-        total += line;
-        return `
-        <div class="cart-row">
-            <div>
-                <strong>${item.product.name}</strong>
-                <div class="muted">₹${item.product.price} × ${item.quantity}</div>
-            </div>
-            <div>
-                <strong>₹${line.toLocaleString('en-IN')}</strong>
-                <button onclick="removeCartItem(${item.id})">Remove</button>
-            </div>
-        </div>`;
-    }).join("");
+    try {
+        const response = await fetch(`/api/cart/${current.id}`);
+        if (!response.ok) throw new Error("Could not load your cart. Please refresh and try again.");
+        const items = await response.json();
 
-    document.getElementById("cartTotal").textContent = `Total: ₹${total.toLocaleString('en-IN')}`;
+        if (!items.length) {
+            box.innerHTML = "<p>Your cart is empty.</p>";
+            document.getElementById("cartTotal").textContent = "";
+            document.getElementById("checkout").style.display = "none";
+            return;
+        }
+
+        document.getElementById("checkout").style.display = "";
+        let total = 0;
+        box.innerHTML = items.map(item => {
+            const line = item.product.price * item.quantity;
+            total += line;
+            return `
+            <div class="cart-row">
+                <div>
+                    <strong>${item.product.name}</strong>
+                    <div class="muted">₹${item.product.price} × ${item.quantity}</div>
+                </div>
+                <div>
+                    <strong>₹${line.toLocaleString('en-IN')}</strong>
+                    <button onclick="removeCartItem(${item.id})">Remove</button>
+                </div>
+            </div>`;
+        }).join("");
+
+        document.getElementById("cartTotal").textContent = `Total: ₹${total.toLocaleString('en-IN')}`;
+    } catch (error) {
+        box.textContent = error.message || "Could not load your cart.";
+    }
 }
 
 async function removeCartItem(id) {
-    await fetch(`/api/cart/item/${id}`, {method:"DELETE"});
-    loadCart();
+    const response = await fetch(`/api/cart/item/${id}`, {method:"DELETE"});
+    if (!response.ok) {
+        alert("Could not remove this item. Please try again.");
+        return;
+    }
+    await loadCart();
     updateCartCount();
 }
 
 async function checkout() {
     const current = user();
-    if (!current) return location.href = "/login.html";
-
-    const response = await fetch(`/api/orders/checkout/${current.id}`, {method:"POST"});
-    const data = await response.json();
-
-    if (!response.ok) {
-        alert(data.message || "Checkout failed");
+    if (!current) {
+        location.href = "/login.html";
         return;
     }
 
-    alert(`Order #${data.id} placed successfully!`);
-    location.href = "/orders.html";
+    const button = document.getElementById("checkout");
+    if (button) {
+        if (button.disabled) return;
+        button.disabled = true;
+        button.textContent = "Placing order…";
+    }
+
+    try {
+        const response = await fetch(`/api/orders/checkout/${current.id}`, {method:"POST"});
+        const body = await response.text();
+        let data = {};
+        if (body) {
+            try { data = JSON.parse(body); }
+            catch { data = {message: body}; }
+        }
+        if (!response.ok) {
+            throw new Error(data.message || data.detail || "Checkout failed. Please check your cart and try again.");
+        }
+        if (!data.id) throw new Error("The order response was incomplete. Refresh your orders before trying again.");
+        alert(`Order #${data.id} placed successfully!`);
+        location.href = "/orders.html";
+    } catch (error) {
+        alert(error.message || "Could not place your order. Please try again.");
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Place Order";
+        }
+    }
 }
 
 async function loadOrders() {

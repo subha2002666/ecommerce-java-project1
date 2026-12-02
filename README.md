@@ -6,7 +6,7 @@ A beginner-friendly full-stack e-commerce application built with:
 - Spring Boot 4.0.7
 - Spring Data JPA / Hibernate
 - Spring Security
-- MySQL
+- MySQL (or the default in-memory H2 database)
 - HTML, CSS, JavaScript
 - REST APIs
 
@@ -18,9 +18,8 @@ A beginner-friendly full-stack e-commerce application built with:
 - Add products to cart
 - Update cart quantity
 - Remove cart items
-- Checkout
-- View orders
-- Register and login
+- Checkout and view orders
+- Register, login, and reset a forgotten password by email
 
 ### Admin
 - Add products
@@ -51,6 +50,7 @@ ecommerce
                 ├── index.html
                 ├── login.html
                 ├── register.html
+                ├── forgot-password.html
                 ├── cart.html
                 ├── orders.html
                 ├── admin.html
@@ -58,59 +58,28 @@ ecommerce
                 └── js/app.js
 ```
 
-## 1. Create the database
-
-Open MySQL and run:
-
-```sql
-CREATE DATABASE ecommerce_db;
-```
-
-## 2. Configure MySQL
-
-Open:
-
-`src/main/resources/application.properties`
-
-Change:
-
-```properties
-spring.datasource.username=root
-spring.datasource.password=YOUR_MYSQL_PASSWORD
-```
-
-If your MySQL password is empty, use:
-
-```properties
-spring.datasource.password=
-```
-
-## 3. Run
-
-From the project folder:
+## Run the application
 
 ```bash
 mvn spring-boot:run
 ```
 
-Or run `EcommerceApplication.java` from VS Code.
+Then open `http://localhost:8080`.
 
-Open:
+The default database is an in-memory H2 database, so the app starts without requiring a database server. For persistent MySQL, configure `DATABASE_URL`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_DRIVER` in the environment.
 
-```text
-http://localhost:8080
-```
+## Configure password-reset email
 
-## Default admin
+The forgot-password page sends a one-time reset link by email. Set SMTP settings in the deployment environment before requesting a reset:
 
-The application creates an admin account on first startup:
+- `SMTP_HOST`
+- `SMTP_PORT` (defaults to `587`)
+- `SMTP_USERNAME`
+- `SMTP_PASSWORD`
+- `MAIL_FROM` (optional)
+- `APP_BASE_URL` (the public application URL; defaults to `http://localhost:8080`)
 
-```text
-Email: admin@shop.com
-Password: admin123
-```
-
-Change this password before using the project publicly.
+Reset links expire after 30 minutes and are single-use. The API returns the same response whether or not the submitted email exists. Without a working SMTP configuration, reset emails cannot be delivered.
 
 ## Important learning flow
 
@@ -125,7 +94,5 @@ Service
    ↓
 Repository
    ↓
-MySQL
+Database
 ```
-
-The project is intentionally kept as a modular monolith so a beginner can understand the complete request flow before learning microservices.
