@@ -9,22 +9,34 @@
 <body>
 <header class="navbar">
 <a class="brand" href="/">ShopSphere Admin</a>
-<div class="nav-links"><a href="/">Store</a><a href="/orders.html">Orders</a></div>
+<div class="nav-links"><a href="/">Store</a><a href="/orders.html">Orders</a><a href="/login.html" id="loginLink">Login</a><button type="button" id="logoutButton" onclick="logout()" hidden>Logout</button></div>
 </header>
 <main class="container">
+<section id="accessDenied" hidden><h1>Admin access required</h1><p>Please sign in with an approved seller/admin account.</p><a href="/login.html">Go to login</a></section>
+<section id="adminContent" hidden>
 <h1>Product Management</h1>
 <form id="productForm" class="admin-form">
 <input id="pname" placeholder="Product name" required>
-<input id="price" type="number" step="0.01" placeholder="Price" required>
-<input id="stock" type="number" placeholder="Stock" required>
+<input id="price" type="number" min="0.01" step="0.01" placeholder="Price" required>
+<input id="stock" type="number" min="0" placeholder="Stock" required>
 <input id="category" placeholder="Category" required>
 <input id="imageUrl" placeholder="Image URL">
 <textarea id="description" placeholder="Description"></textarea>
 <button type="submit">Add Product</button>
 </form>
+<section id="headAdminTools" hidden>
+<h2>Head-admin tools</h2>
+<p>Grant seller/admin access to a registered customer. They can then sign in using “Seller / Admin”.</p>
+<form id="sellerForm" class="admin-form">
+<input id="sellerEmail" type="email" placeholder="Registered customer's email" required>
+<button type="submit">Grant seller admin access</button>
+</form>
+<p id="adminMessage" class="message" role="status" aria-live="polite"></p>
+</section>
 <div id="adminProducts" class="grid"></div>
+</section>
 </main>
 <script src="/js/app.js"></script>
-<script>loadAdminProducts();</script>
+<script>checkAdminAccess();</script>
 </body>
 </html>

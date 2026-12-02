@@ -14,30 +14,23 @@
         <a href="/cart.html">Cart <span id="cartCount">0</span></a>
         <a href="/orders.html">Orders</a>
         <a href="/login.html" id="loginLink">Login</a>
-        <a href="/admin.html">Admin</a>
+        <a href="/admin.html" id="adminLink" hidden>Admin</a>
+        <button id="logoutButton" type="button" onclick="logout()" hidden>Logout</button>
     </div>
 </header>
-
 <main class="container">
-    <section class="hero">
-        <div>
-            <p class="eyebrow">JAVA + SPRING BOOT E-COMMERCE</p>
-            <h1>Everything you need.<br><span>One simple shop.</span></h1>
-            <p>Browse products, manage your cart and place orders through a real REST API.</p>
-        </div>
-    </section>
-
+    <section class="hero"><div>
+        <p class="eyebrow">JAVA + SPRING BOOT E-COMMERCE</p>
+        <h1>Everything you need.<br><span>One simple shop.</span></h1>
+        <p>Browse products, manage your cart and place orders through a real REST API.</p>
+    </div></section>
     <section class="toolbar">
         <input id="search" type="search" placeholder="Search products...">
         <select id="category">
-            <option value="">All categories</option>
-            <option>Electronics</option>
-            <option>Fashion</option>
-            <option>Accessories</option>
+            <option value="">All categories</option><option>Electronics</option><option>Fashion</option><option>Accessories</option>
         </select>
         <button onclick="loadProducts()">Search</button>
     </section>
-
     <section id="products" class="grid"></section>
 </main>
 <script src="/js/app.js"></script>

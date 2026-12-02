@@ -14,16 +14,9 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-            .csrf(csrf -> csrf.disable())
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/index.html", "/login.html", "/register.html",
-                        "/cart.html", "/orders.html", "/admin.html",
-                        "/css/**", "/js/**",
-                        "/api/auth/**", "/api/products/**").permitAll()
-                .anyRequest().permitAll()
-            );
-
+        // The app uses explicit session checks in its controllers for its JSON API.
+        http.csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
         return http.build();
     }
 

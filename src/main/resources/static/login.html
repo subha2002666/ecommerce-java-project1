@@ -10,36 +10,41 @@
 <div class="auth-card">
     <a class="brand" href="/">ShopSphere</a>
     <h1>Welcome back</h1>
-    <p>Login to continue shopping.</p>
+    <p>Choose your account type and sign in.</p>
     <form id="loginForm">
+        <select id="accountType" aria-label="Account type">
+            <option value="CUSTOMER">Customer</option>
+            <option value="ADMIN">Seller / Admin</option>
+        </select>
         <input id="email" type="email" placeholder="Email" autocomplete="email" required>
         <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
         <button type="submit">Login</button>
     </form>
     <p><a href="/forgot-password.html">Forgot password?</a></p>
     <p id="message" class="message" role="status" aria-live="polite"></p>
-    <p>New customer? <a href="/register.html">Create account</a></p>
+    <p>New customer? <a href="/register.html">Create customer account</a></p>
 </div>
 <script>
-document.getElementById("loginForm").addEventListener("submit", async e => {
-    e.preventDefault();
+document.getElementById("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
     const message = document.getElementById("message");
     try {
         const response = await fetch("/api/auth/login", {
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({
+                accountType: document.getElementById("accountType").value,
                 email: document.getElementById("email").value,
                 password: document.getElementById("password").value
             })
         });
         const data = await response.json();
         if (!response.ok) {
-            message.textContent = data.message || "Login failed. Check your email and password.";
+            message.textContent = data.message || "Login failed. Check your account type and credentials.";
             return;
         }
         localStorage.setItem("user", JSON.stringify(data));
-        location.href = "/";
+        location.href = data.role === "CUSTOMER" ? "/" : "/admin.html";
     } catch (error) {
         message.textContent = "Could not reach the server. Please try again.";
     }
