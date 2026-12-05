@@ -30,6 +30,11 @@ public class Product {
     @JoinColumn(name = "seller_id")
     private User seller;
 
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id")
+    private Company company;
+
     public Product() {}
 
     public Product(String name, String description, double price, int stock, String category, String imageUrl) {
@@ -57,4 +62,6 @@ public class Product {
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
     public User getSeller() { return seller; }
     public void setSeller(User seller) { this.seller = seller; }
+    public Company getCompany() { return company; }
+    public void setCompany(Company company) { this.company = company; }
 }
